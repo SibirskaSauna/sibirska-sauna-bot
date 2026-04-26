@@ -1,215 +1,215 @@
 # bot.py
-# Sibirská Sauna VIP Telegram Bot
-# pip install aiogram==3.7.0
+# SIBIRSKA SAUNA VERIFIED FINAL
+# aiogram==3.7.0
 
 import asyncio
 import logging
-from datetime import datetime
+import json
+import os
 
 from aiogram import Bot, Dispatcher, F
+from aiogram.filters import CommandStart
 from aiogram.types import (
     Message,
     CallbackQuery,
     InlineKeyboardMarkup,
     InlineKeyboardButton,
 )
-from aiogram.filters import CommandStart
 
-# ==========================================
-# НАСТРОЙКИ
-# ==========================================
+# ======================================
+# CONFIG
+# ======================================
 
 TOKEN = "6657423087:AAEy_S_f0ae6OFb1WNkC7YFcQV4aAnxdHSo"
 ADMIN_ID = 1816957208
-
-# ==========================================
-# ЗАПУСК
-# ==========================================
+LANG_FILE = "users_lang.json"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# ==========================================
-# ТЕКСТЫ
-# ==========================================
+# ======================================
+# STORAGE
+# ======================================
 
-WELCOME = """
-🔥 *Sibirská Sauna VIP*
+def load_lang():
+    if os.path.exists(LANG_FILE):
+        try:
+            with open(LANG_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except:
+            return {}
+    return {}
 
-Добро пожаловать в атмосферу отдыха, жара и удовольствия.
+def save_lang():
+    with open(LANG_FILE, "w", encoding="utf-8") as f:
+        json.dump(users_lang, f, ensure_ascii=False)
 
-Выберите язык:
-"""
+users_lang = load_lang()
 
-MAIN_TEXT = """
-🌿 *Sibirská Sauna Premium*
+# ======================================
+# TEXTS
+# ======================================
 
-Выберите нужный раздел ниже:
-"""
+TEXTS = {
+    "ru": {
+        "welcome": "🔥 Добро пожаловать в SIBIRSKÁ SAUNA\nLuxury отдых в сердце Праги.\n\nВыберите язык:",
+        "menu": "🔥 Главное меню:",
+        "book": "📅 Отправьте заявку:\n\nДата:\nВремя:\nСколько часов:\nКоличество гостей:\nИмя:\nТелефон:",
+        "prices": "💰 Баня 1500 Kč/час\n💆 Массаж 1400 Kč/час\n🔥 Пармастер 1400 Kč/час\n🌿 Веник от 400 Kč",
+        "services": "🧖 Баня\n💆 Массаж\n🔥 Пармастер\n🌿 Веники",
+        "food": "🍺 Пиво\n🍖 Шашлык\n🐟 Рыба\n🦞 Раки",
+        "vip": "⭐ VIP отдых:\nПарение + массаж + приватная атмосфера.",
+        "address": "📍 Praha 6, Bubeneč\nSchwaigerova 29/4",
+        "contact": "☎️ +420 728 400 195\nTelegram: @Sibirska_Sauna",
+        "sent": "✅ Заявка отправлена администратору!",
+        "approved": "✅ Ваша бронь подтверждена!",
+        "declined": "❌ Это время занято. Напишите другое время."
+    },
 
-PRICE_TEXT = """
-💰 *Прайс-лист*
+    "en": {
+        "welcome": "🔥 Welcome to SIBIRSKÁ SAUNA\nLuxury relaxation in Prague.\n\nChoose language:",
+        "menu": "🔥 Main menu:",
+        "book": "📅 Send booking request:\n\nDate:\nTime:\nHours:\nGuests:\nName:\nPhone:",
+        "prices": "💰 Sauna 1500 Kč/hour\n💆 Massage 1400 Kč/hour\n🔥 Steam Master 1400 Kč/hour\n🌿 Broom from 400 Kč",
+        "services": "🧖 Sauna\n💆 Massage\n🔥 Steam Master\n🌿 Brooms",
+        "food": "🍺 Beer\n🍖 BBQ\n🐟 Fish\n🦞 Crayfish",
+        "vip": "⭐ VIP rest:\nSteam + massage + privacy.",
+        "address": "📍 Praha 6, Bubeneč\nSchwaigerova 29/4",
+        "contact": "☎️ +420 728 400 195\nTelegram: @Sibirska_Sauna",
+        "sent": "✅ Request sent!",
+        "approved": "✅ Your booking is confirmed!",
+        "declined": "❌ This time is unavailable. Send another time."
+    },
 
-🧖 Баня — 1500 Kč / час  
-🌿 Веник — от 400 Kč  
-🔥 Пармастер — 1400 Kč / час  
-💆 Массаж — 1200 Kč / час  
-🦞 Раки — 1300 Kč / кг  
-🍗 Шашлык куриный — 600 Kč / 500 г  
-🍺 Пиво разливное — 140 Kč / литр  
-🐟 Рыба — в ассортименте
-"""
+    "cz": {
+        "welcome": "🔥 Vítejte v SIBIRSKÁ SAUNA\nLuxusní relax v Praze.\n\nVyberte jazyk:",
+        "menu": "🔥 Hlavní menu:",
+        "book": "📅 Pošlete rezervaci:\n\nDatum:\nČas:\nKolik hodin:\nPočet hostů:\nJméno:\nTelefon:",
+        "prices": "💰 Sauna 1500 Kč/hod\n💆 Masáž 1400 Kč/hod\n🔥 Parní mistr 1400 Kč/hod\n🌿 Metla od 400 Kč",
+        "services": "🧖 Sauna\n💆 Masáž\n🔥 Parní mistr\n🌿 Metly",
+        "food": "🍺 Pivo\n🍖 Šašlik\n🐟 Ryba\n🦞 Raci",
+        "vip": "⭐ VIP relax:\nPára + masáž + soukromí.",
+        "address": "📍 Praha 6, Bubeneč\nSchwaigerova 29/4",
+        "contact": "☎️ +420 728 400 195\nTelegram: @Sibirska_Sauna",
+        "sent": "✅ Rezervace odeslána!",
+        "approved": "✅ Rezervace potvrzena!",
+        "declined": "❌ Tento čas je obsazen."
+    },
 
-FOOD_TEXT = """
-🍽 *Меню кухни*
+    "ua": {
+        "welcome": "🔥 Ласкаво просимо до SIBIRSKÁ SAUNA\nLuxury відпочинок у Празі.\n\nОберіть мову:",
+        "menu": "🔥 Головне меню:",
+        "book": "📅 Надішліть заявку:\n\nДата:\nЧас:\nСкільки годин:\nГостей:\nІм’я:\nТелефон:",
+        "prices": "💰 Баня 1500 Kč/год\n💆 Масаж 1400 Kč/год\n🔥 Пармайстер 1400 Kč/год\n🌿 Віник від 400 Kč",
+        "services": "🧖 Баня\n💆 Масаж\n🔥 Пармайстер\n🌿 Віники",
+        "food": "🍺 Пиво\n🍖 Шашлик\n🐟 Риба\n🦞 Раки",
+        "vip": "⭐ VIP відпочинок:\nПар + масаж + приватність.",
+        "address": "📍 Praha 6, Bubeneč\nSchwaigerova 29/4",
+        "contact": "☎️ +420 728 400 195\nTelegram: @Sibirska_Sauna",
+        "sent": "✅ Заявку надіслано!",
+        "approved": "✅ Ваше бронювання підтверджено!",
+        "declined": "❌ Цей час зайнятий."
+    }
+}
 
-🦞 Раки  
-🍗 Шашлык  
-🍺 Пиво  
-🐟 Рыба  
-🍋 Закуски  
-🍊 Фрукты / чай
-"""
+# ======================================
+# KEYBOARDS
+# ======================================
 
-SERVICE_TEXT = """
-🧖 *Услуги*
+def lang_kb():
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang_ru")],
+        [InlineKeyboardButton(text="🇬🇧 English", callback_data="lang_en")],
+        [InlineKeyboardButton(text="🇨🇿 Čeština", callback_data="lang_cz")],
+        [InlineKeyboardButton(text="🇺🇦 Українська", callback_data="lang_ua")]
+    ])
 
-🔥 Баня  
-🌿 Веники  
-💆 Массаж  
-🔥 Пармастер  
-🛁 Джакузи  
-❄️ Холодный бассейн
-"""
+def menu_kb():
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📅 Бронь", callback_data="book")],
+        [InlineKeyboardButton(text="💰 Цены", callback_data="prices")],
+        [InlineKeyboardButton(text="🧖 Услуги", callback_data="services")],
+        [InlineKeyboardButton(text="🍖 Меню", callback_data="food")],
+        [InlineKeyboardButton(text="⭐ VIP", callback_data="vip")],
+        [InlineKeyboardButton(text="📍 Адрес", callback_data="address")],
+        [InlineKeyboardButton(text="☎️ Контакты", callback_data="contact")]
+    ])
 
-ADDRESS_TEXT = """
-📍 *Адрес*
+# ======================================
+# HELPERS
+# ======================================
 
-Praha 6, Bubeneč  
-Schwaigerova 29/4
+def user_lang(user_id):
+    return users_lang.get(str(user_id), "ru")
 
-🕗 Работаем ежедневно: 08:00 – 22:00
-"""
-
-PAY_TEXT = """
-💳 *Предоплата*
-
-Счёт: `2502261816/2010`
-
-После оплаты отправьте скрин администратору.
-"""
-
-CONTACT_TEXT = """
-☎️ *Связаться с нами*
-
-Telegram: @Sibirska_Sauna
-"""
-
-BOOK_TEXT = """
-📅 *Отправьте заявку одним сообщением:*
-
-Дата:
-Время:
-Сколько часов:
-Количество гостей:
-Имя:
-Телефон:
-"""
-
-# ==========================================
-# КНОПКИ
-# ==========================================
-
-def lang_keyboard():
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang_ru")],
-            [InlineKeyboardButton(text="🇺🇦 Українська", callback_data="lang_ua")],
-            [InlineKeyboardButton(text="🇬🇧 English", callback_data="lang_en")],
-            [InlineKeyboardButton(text="🇨🇿 Čeština", callback_data="lang_cz")],
-        ]
-    )
-
-def menu_keyboard():
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="📅 Бронь", callback_data="book")],
-            [InlineKeyboardButton(text="💰 Цены", callback_data="price")],
-            [InlineKeyboardButton(text="🍺 Меню", callback_data="food")],
-            [InlineKeyboardButton(text="🧖 Услуги", callback_data="service")],
-            [InlineKeyboardButton(text="📍 Адрес", callback_data="map")],
-            [InlineKeyboardButton(text="💳 Предоплата", callback_data="pay")],
-            [InlineKeyboardButton(text="☎️ Контакты", callback_data="contact")],
-        ]
-    )
-
-# ==========================================
-# СТАРТ
-# ==========================================
+# ======================================
+# START
+# ======================================
 
 @dp.message(CommandStart())
 async def start(message: Message):
-    await message.answer(
-        WELCOME,
-        reply_markup=lang_keyboard(),
-        parse_mode="Markdown"
-    )
+    await message.answer(TEXTS["ru"]["welcome"], reply_markup=lang_kb())
 
-# ==========================================
-# ЯЗЫК
-# ==========================================
+# ======================================
+# LANGUAGE
+# ======================================
 
 @dp.callback_query(F.data.startswith("lang_"))
 async def choose_lang(call: CallbackQuery):
-    await call.message.answer(
-        MAIN_TEXT,
-        reply_markup=menu_keyboard(),
-        parse_mode="Markdown"
-    )
+    lang = call.data.split("_")[1]
+    users_lang[str(call.from_user.id)] = lang
+    save_lang()
+
+    await call.message.answer(TEXTS[lang]["menu"], reply_markup=menu_kb())
     await call.answer()
 
-# ==========================================
-# КНОПКИ
-# ==========================================
+# ======================================
+# MENU
+# ======================================
 
-@dp.callback_query(F.data == "price")
-async def price(call: CallbackQuery):
-    await call.message.answer(PRICE_TEXT, parse_mode="Markdown")
-    await call.answer()
+@dp.callback_query()
+async def callbacks(call: CallbackQuery):
+    lang = user_lang(call.from_user.id)
+    data = call.data
 
-@dp.callback_query(F.data == "food")
-async def food(call: CallbackQuery):
-    await call.message.answer(FOOD_TEXT, parse_mode="Markdown")
-    await call.answer()
+    pages = {
+        "book": "book",
+        "prices": "prices",
+        "services": "services",
+        "food": "food",
+        "vip": "vip",
+        "address": "address",
+        "contact": "contact"
+    }
 
-@dp.callback_query(F.data == "service")
-async def service(call: CallbackQuery):
-    await call.message.answer(SERVICE_TEXT, parse_mode="Markdown")
-    await call.answer()
+    if data in pages:
+        await call.message.answer(TEXTS[lang][pages[data]])
+        await call.answer()
+        return
 
-@dp.callback_query(F.data == "map")
-async def map_func(call: CallbackQuery):
-    await call.message.answer(ADDRESS_TEXT, parse_mode="Markdown")
-    await call.answer()
+    if data.startswith("ok_"):
+        uid = int(data.split("_")[1])
+        client_lang = user_lang(uid)
 
-@dp.callback_query(F.data == "pay")
-async def pay(call: CallbackQuery):
-    await call.message.answer(PAY_TEXT, parse_mode="Markdown")
-    await call.answer()
+        await bot.send_message(uid, TEXTS[client_lang]["approved"])
+        await call.message.edit_reply_markup(reply_markup=None)
+        await call.message.answer("✅ Клиент уведомлен")
+        await call.answer()
+        return
 
-@dp.callback_query(F.data == "contact")
-async def contact(call: CallbackQuery):
-    await call.message.answer(CONTACT_TEXT, parse_mode="Markdown")
-    await call.answer()
+    if data.startswith("no_"):
+        uid = int(data.split("_")[1])
+        client_lang = user_lang(uid)
 
-@dp.callback_query(F.data == "book")
-async def book(call: CallbackQuery):
-    await call.message.answer(BOOK_TEXT, parse_mode="Markdown")
-    await call.answer()
+        await bot.send_message(uid, TEXTS[client_lang]["declined"])
+        await call.message.edit_reply_markup(reply_markup=None)
+        await call.message.answer("❌ Клиент уведомлен")
+        await call.answer()
+        return
 
-# ==========================================
-# ЗАЯВКИ
-# ==========================================
+# ======================================
+# BOOKING
+# ======================================
 
 @dp.message()
 async def booking(message: Message):
@@ -219,34 +219,35 @@ async def booking(message: Message):
     if message.text.startswith("/"):
         return
 
-    username = message.from_user.username or "нет username"
-    now = datetime.now().strftime("%d.%m.%Y %H:%M")
+    lang = user_lang(message.from_user.id)
+    username = message.from_user.username or "нет"
 
-    text = (
-        f"🔥 *НОВАЯ ЗАЯВКА*\n\n"
-        f"📅 {now}\n"
-        f"👤 Клиент: {message.from_user.full_name}\n"
-        f"📩 Username: @{username}\n\n"
-        f"📝 Сообщение:\n{message.text}"
+    admin_text = (
+        f"🔥 НОВАЯ ЗАЯВКА\n\n"
+        f"👤 {message.from_user.full_name}\n"
+        f"📩 @{username}\n"
+        f"🆔 {message.from_user.id}\n\n"
+        f"{message.text}"
     )
 
-    await bot.send_message(
-        ADMIN_ID,
-        text,
-        parse_mode="Markdown"
-    )
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="✅ Подтвердить", callback_data=f"ok_{message.from_user.id}"),
+            InlineKeyboardButton(text="❌ Отказать", callback_data=f"no_{message.from_user.id}")
+        ]
+    ])
 
-    await message.answer(
-        "✅ Ваша заявка отправлена администратору.\nМы скоро свяжемся с вами 🤝"
-    )
+    await bot.send_message(ADMIN_ID, admin_text, reply_markup=kb)
+    await message.answer(TEXTS[lang]["sent"])
 
-# ==========================================
+# ======================================
 # MAIN
-# ==========================================
+# ======================================
 
 async def main():
     logging.basicConfig(level=logging.INFO)
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
+    asyncio.run(main())
     asyncio.run(main())
